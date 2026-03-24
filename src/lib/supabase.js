@@ -251,6 +251,31 @@ export const getOrders = async () => {
     return getStoredOrders();
 };
 
+export const updateOrder = async (id, updates) => {
+    if (supabase) {
+        const sanitized = {};
+        const validKeys = ['status']; // Add more fields if needed
+        validKeys.forEach(key => {
+            if (updates[key] !== undefined) {
+                sanitized[key] = updates[key];
+            }
+        });
+
+        const { error } = await supabase.from('orders').update(sanitized).eq('id', id);
+        if (error) {
+            console.error("Supabase update error:", error);
+            throw error;
+        }
+        return sanitized;
+    }
+
+    // Fallback for localStorage
+    const orders = getStoredOrders();
+    const updated = orders.map(o => o.id === id ? { ...o, ...updates } : o);
+    setStoredOrders(updated);
+    return updates;
+};
+
 // --- Site Settings Management ---
 
 const getStoredSettings = () => {
