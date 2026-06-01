@@ -33,8 +33,16 @@ export default function ProductCard({ product }) {
                 <img
                     src={product.images?.[0] || product.image_url || product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                    className={`w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-110 ${product.is_out_of_stock ? "opacity-30 grayscale" : ""}`}
                 />
+
+                {product.is_out_of_stock && (
+                    <div className="absolute inset-0 flex items-center justify-center z-20">
+                        <div className="bg-red-600/90 text-white px-6 py-2 text-[10px] font-bold uppercase tracking-[0.4em] border border-red-500 shadow-2xl skew-x-[-12deg]">
+                            Out of Stock
+                        </div>
+                    </div>
+                )}
 
                 {/* Hover Actions */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">

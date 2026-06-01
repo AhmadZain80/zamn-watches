@@ -16,6 +16,14 @@ export const supabase = (isValidUrl(supabaseUrl) && isValidKey(supabaseAnonKey))
     ? createClient(supabaseUrl, supabaseAnonKey)
     : null;
 
+if (typeof window !== 'undefined') {
+    if (supabase) {
+        console.log("✅ Supabase initialized for ZAMN project.");
+    } else {
+        console.warn("⚠️ Supabase initialization skipped. Check NEXT_PUBLIC_SUPABASE_URL and KEY.");
+    }
+}
+
 // Initial Data
 const INITIAL_PRODUCTS = [
     {
@@ -142,6 +150,7 @@ export const addProduct = async (product) => {
             price: product.price,
             description: product.description,
             badge: product.badge,
+            is_out_of_stock: !!product.is_out_of_stock,
             sort_order: parseInt(product.sort_order) || 0,
             images: Array.isArray(product.images) ? product.images : [],
             features: Array.isArray(product.features) ? product.features : []
@@ -274,6 +283,21 @@ export const updateOrder = async (id, updates) => {
     const updated = orders.map(o => o.id === id ? { ...o, ...updates } : o);
     setStoredOrders(updated);
     return updates;
+};
+
+export const deleteOrder = async (id) => {
+    if (supabase) {
+        const { error } = await supabase.from('orders').delete().eq('id', id);
+        if (error) {
+            console.error("Supabase delete error:", error);
+            return false;
+        }
+        return true;
+    }
+    const orders = getStoredOrders();
+    const updated = orders.filter(o => o.id !== id);
+    setStoredOrders(updated);
+    return true;
 };
 
 // --- Site Settings Management ---

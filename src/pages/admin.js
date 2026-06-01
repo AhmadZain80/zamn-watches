@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import SectionHeader from "@/components/SectionHeader";
-import { getProducts, addProduct, updateProduct, deleteProduct, getOrders, getSettings, updateSettings } from "@/lib/supabase";
+import { getProducts, addProduct, updateProduct, deleteProduct, getOrders, updateOrder, deleteOrder, getSettings, updateSettings } from "@/lib/supabase";
 import { Plus, Trash2, Edit3, Save, X, Package, DollarSign, Tag, Upload, Image as ImageIcon, ShoppingCart, User, Clock, CheckCircle, Settings, Layout as LayoutIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -23,7 +23,8 @@ export default function AdminDashboard() {
         badge: "",
         images: [],
         sort_order: "",
-        features: []
+        features: [],
+        is_out_of_stock: false
     });
 
     useEffect(() => {
@@ -42,6 +43,20 @@ export default function AdminDashboard() {
     const fetchOrders = async () => {
         const data = await getOrders();
         setOrders(data);
+    };
+
+    const handleCompleteOrder = async (id) => {
+        if (confirm("Mark this order as completed?")) {
+            await updateOrder(id, { status: "completed" });
+            fetchOrders();
+        }
+    };
+
+    const handleDeleteOrder = async (id) => {
+        if (confirm("Permanently delete this order?")) {
+            await deleteOrder(id);
+            fetchOrders();
+        }
     };
 
     const fetchSettings = async () => {
@@ -131,12 +146,12 @@ export default function AdminDashboard() {
     const resetForm = () => {
         setEditingId(null);
         setIsAdding(false);
-        setFormData({ name: "", price: "", discount: "", category: "watches", description: "", badge: "", images: [], sort_order: "", features: [] });
+        setFormData({ name: "", price: "", discount: "", category: "watches", description: "", badge: "", images: [], sort_order: "", features: [], is_out_of_stock: false });
     };
 
     const handleLogin = (e) => {
         e.preventDefault();
-        if (password === "zamn2026") { // Temporary simple auth
+        if (password === "PE@t16lAhmadzain@2005") { // Temporary simple auth
             setIsLoggedIn(true);
         } else {
             alert("Incorrect Access Key");
@@ -159,28 +174,37 @@ export default function AdminDashboard() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const dataToSave = { ...formData };
+        const isEditing = !!editingId;
+        const currentEditId = editingId;
+
+        // Optimistic: update UI instantly before DB sync
+        if (isEditing) {
+            setProducts(prev => prev.map(p => p.id === currentEditId ? { ...p, ...dataToSave } : p));
+        } else {
+            const tempProduct = { ...dataToSave, id: `temp-${Date.now()}` };
+            setProducts(prev => [tempProduct, ...prev]);
+        }
+        resetForm(); // Close modal immediately
+
+        // Sync to DB in background
         try {
-            if (editingId) {
-                await updateProduct(editingId, formData);
-                resetForm(); // Close modal immediately
-                fetchProducts(); // Refresh list
-                alert("Masterpiece updated successfully.");
+            if (isEditing) {
+                await updateProduct(currentEditId, dataToSave);
             } else {
-                await addProduct(formData);
-                resetForm(); // Close modal immediately
-                fetchProducts(); // Refresh list
-                alert("Masterpiece published to collection.");
+                await addProduct(dataToSave);
             }
+            fetchProducts(); // Refresh with real IDs from DB
         } catch (error) {
             console.error("Submission failed:", error);
-            alert(`Failed to save: ${error.message || "Unknown error"}`);
+            fetchProducts(); // Re-sync on failure
         }
     };
 
     const handleDelete = async (id) => {
         if (confirm("Delete this royal masterpiece?")) {
+            setProducts(prev => prev.filter(p => p.id !== id)); // Optimistic
             await deleteProduct(id);
-            fetchProducts();
         }
     };
 
@@ -250,6 +274,12 @@ export default function AdminDashboard() {
                                     Site Content
                                 </button>
                             </div>
+                            <div className="mt-4 flex items-center space-x-2">
+                                <div className={`w-2 h-2 rounded-full ${supabase ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" : "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]"}`}></div>
+                                <span className="text-[9px] uppercase tracking-widest text-luxury-gray font-bold">
+                                    Supabase: {supabase ? "Connected" : "Disconnected (Check Project Settings)"}
+                                </span>
+                            </div>
                         </div>
 
                         {activeTab === "products" && (
@@ -278,7 +308,9 @@ export default function AdminDashboard() {
                                             key={product.id}
                                             className="bg-luxury-soft border border-white/5 p-6 flex flex-col md:flex-row items-center gap-8 group hover:border-gold/30 transition-all duration-500"
                                         >
-                                            <img src={product.images?.[0] || product.image_url} className="w-24 h-24 object-cover border border-white/10" alt="" />
+                                            <div className="w-20 h-20 bg-black flex items-center justify-center border border-white/5 text-gold/30">
+                                                <ImageIcon size={32} strokeWidth={1} />
+                                            </div>
                                             <div className="flex-grow text-center md:text-left">
                                                 <div className="flex items-center gap-3 mb-1">
                                                     <span className="bg-gold/10 text-gold text-[10px] w-6 h-6 flex items-center justify-center rounded-full border border-gold/20 font-bold">
@@ -342,9 +374,21 @@ export default function AdminDashboard() {
                                                             </span>
                                                         </div>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <span className="text-luxury-gray text-[10px] uppercase tracking-[0.3em] block mb-2">Acquisition Value</span>
-                                                        <span className="text-3xl font-heading text-white font-medium">{order.total}</span>
+                                                    <div className="flex flex-col items-end gap-4">
+                                                        <div className="text-right">
+                                                            <span className="text-luxury-gray text-[10px] uppercase tracking-[0.3em] block mb-2">Acquisition Value</span>
+                                                            <span className="text-3xl font-heading text-white font-medium">{order.total}</span>
+                                                        </div>
+                                                        <div className="flex space-x-3">
+                                                            {order.status !== 'completed' && (
+                                                                <button onClick={() => handleCompleteOrder(order.id)} className="px-4 py-2 border border-gold/30 text-gold text-[9px] uppercase tracking-widest hover:bg-gold/10 transition-colors">
+                                                                    Mark Complete
+                                                                </button>
+                                                            )}
+                                                            <button onClick={() => handleDeleteOrder(order.id)} className="px-4 py-2 border border-red-500/30 text-red-500 text-[9px] uppercase tracking-widest hover:bg-red-500/10 transition-colors">
+                                                                Delete
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
 
@@ -695,7 +739,21 @@ export default function AdminDashboard() {
                                             className="w-full bg-black border border-white/10 pl-12 pr-4 py-4 text-white focus:border-gold outline-none"
                                             placeholder="Limited Edition / Only 5 Left"
                                         />
+                                        <div className="space-y-2">
+                                        <label className="text-[10px] uppercase tracking-widest text-gold font-bold italic">Availability Status</label>
+                                        <div 
+                                            onClick={() => setFormData({ ...formData, is_out_of_stock: !formData.is_out_of_stock })}
+                                            className={`p-4 border border-white/10 flex items-center space-x-3 cursor-pointer transition-all ${formData.is_out_of_stock ? "bg-red-500/10 border-red-500/30" : "bg-black hover:border-gold/30"}`}
+                                        >
+                                            <div className={`w-4 h-4 border flex items-center justify-center ${formData.is_out_of_stock ? "border-red-500 bg-red-500" : "border-white/30"}`}>
+                                                {formData.is_out_of_stock && <X size={10} className="text-white" />}
+                                            </div>
+                                            <span className={`text-[10px] uppercase tracking-widest font-bold ${formData.is_out_of_stock ? "text-red-500" : "text-luxury-gray"}`}>
+                                                {formData.is_out_of_stock ? "OUT OF STOCK" : "IN STOCK / AVAILABLE"}
+                                            </span>
+                                        </div>
                                     </div>
+                                </div>
                                 </div>
 
                                 {/* Dynamic Features/Options List */}

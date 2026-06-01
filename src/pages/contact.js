@@ -30,7 +30,7 @@ export default function Contact() {
                                         </div>
                                         <div>
                                             <p className="text-[10px] text-gold uppercase tracking-widest mb-1">Email</p>
-                                            <p className="text-luxury-gray text-sm">concierge@zamn.luxury</p>
+                                            <p className="text-luxury-gray text-sm">zamnwatches@gmail.com</p>
                                         </div>
                                     </div>
                                     <div className="flex items-start space-x-4 group">
@@ -39,36 +39,9 @@ export default function Contact() {
                                         </div>
                                         <div>
                                             <p className="text-[10px] text-gold uppercase tracking-widest mb-1">Direct Line</p>
-                                            <p className="text-luxury-gray text-sm">+971 4 000 0000</p>
+                                            <p className="text-luxury-gray text-sm">+923370480087</p>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-white text-xl mb-8 border-l-2 border-gold pl-4 uppercase tracking-widest text-sm font-bold">Boutique</h3>
-                                <div className="flex items-start space-x-4 group">
-                                    <div className="w-10 h-10 border border-gold/20 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-luxury-black transition-all">
-                                        <MapPin size={18} />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] text-gold uppercase tracking-widest mb-1">Headquarters</p>
-                                        <p className="text-luxury-gray text-sm">
-                                            123 Luxury Ave, Prestige District<br />
-                                            Dubai, United Arab Emirates
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-white text-xl mb-8 border-l-2 border-gold pl-4 uppercase tracking-widest text-sm font-bold">Follow ZAMN</h3>
-                                <div className="flex space-x-4">
-                                    {[Instagram, Facebook, Twitter].map((Icon, i) => (
-                                        <a key={i} href="#" className="w-12 h-12 border border-white/10 flex items-center justify-center text-luxury-gray hover:text-gold hover:border-gold transition-all duration-500">
-                                            <Icon size={20} />
-                                        </a>
-                                    ))}
                                 </div>
                             </div>
                         </motion.div>
@@ -88,7 +61,7 @@ export default function Contact() {
                                         <input
                                             type="text"
                                             className="w-full bg-transparent border-b border-white/10 py-4 text-white focus:border-gold outline-none transition-colors"
-                                            placeholder="Alexander ..."
+                                            placeholder="Ali Mustafa ..."
                                         />
                                     </div>
                                     <div className="space-y-2">
@@ -96,7 +69,7 @@ export default function Contact() {
                                         <input
                                             type="email"
                                             className="w-full bg-transparent border-b border-white/10 py-4 text-white focus:border-gold outline-none transition-colors"
-                                            placeholder="alex@example.com"
+                                            placeholder="ali@example.com"
                                         />
                                     </div>
                                 </div>
@@ -104,9 +77,9 @@ export default function Contact() {
                                     <label className="text-[10px] uppercase tracking-widest text-luxury-gray">Interest Area</label>
                                     <select className="w-full bg-transparent border-b border-white/10 py-4 text-white focus:border-gold outline-none transition-colors">
                                         <option className="bg-luxury-black">General Inquiry</option>
-                                        <option className="bg-luxury-black">Custom Timepiece</option>
-                                        <option className="bg-luxury-black">Jewelry Collection</option>
-                                        <option className="bg-luxury-black">Press & Media</option>
+                                        <option className="bg-luxury-black">Complain</option>
+                                        <option className="bg-luxury-black">Compliment</option>
+
                                     </select>
                                 </div>
                                 <div className="space-y-2">

@@ -35,6 +35,7 @@ export default function Checkout() {
         };
 
         await addOrder(orderData);
+        window.scrollTo(0, 0);
         setIsOrdered(true);
         clearCart();
     };
@@ -152,29 +153,17 @@ export default function Checkout() {
                                 {/* Payment Method */}
                                 <div>
                                     <h3 className="text-gold text-[10px] uppercase tracking-[0.4em] mb-8 font-bold">02. Acquisition Method</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPaymentMethod("cod")}
-                                            className={`p-8 border flex flex-col items-center text-center space-y-4 transition-all ${paymentMethod === "cod" ? "bg-gold/5 border-gold shadow-lg shadow-gold/5" : "bg-luxury-soft border-white/10 hover:border-white/20"}`}
-                                        >
-                                            <Truck className={paymentMethod === "cod" ? "text-gold" : "text-luxury-gray"} size={32} />
-                                            <div>
-                                                <span className="text-white text-xs uppercase tracking-widest font-bold block mb-1">Cash on Delivery</span>
-                                                <span className="text-[9px] text-luxury-gray uppercase tracking-widest">Pay upon secure delivery</span>
-                                            </div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setPaymentMethod("online")}
-                                            className={`p-8 border flex flex-col items-center text-center space-y-4 transition-all ${paymentMethod === "online" ? "bg-gold/5 border-gold shadow-lg shadow-gold/5" : "bg-luxury-soft border-white/10 hover:border-white/20"}`}
-                                        >
-                                            <CreditCard className={paymentMethod === "online" ? "text-gold" : "text-luxury-gray"} size={32} />
-                                            <div>
-                                                <span className="text-white text-xs uppercase tracking-widest font-bold block mb-1">Online Payment</span>
-                                                <span className="text-[9px] text-luxury-gray uppercase tracking-widest">Credit Card / Secure Portal</span>
-                                            </div>
-                                        </button>
+                                    <div className="p-8 border bg-gold/5 border-gold shadow-lg shadow-gold/5 flex flex-col items-center text-center space-y-4">
+                                        <Truck className="text-gold" size={32} />
+                                        <div>
+                                            <span className="text-white text-xs uppercase tracking-widest font-bold block mb-1">Cash on Delivery</span>
+                                            <span className="text-[9px] text-luxury-gray uppercase tracking-widest">Pay upon secure delivery</span>
+                                        </div>
+                                        <div className="pt-2 border-t border-white/10 w-full space-y-1">
+                                            <p className="text-[10px] text-gold uppercase tracking-widest">Contact us to confirm your order</p>
+                                            <p className="text-white text-sm font-bold tracking-wider">03370480087</p>
+                                            <p className="text-white text-sm font-bold tracking-wider">03314442123</p>
+                                        </div>
                                     </div>
                                 </div>
 

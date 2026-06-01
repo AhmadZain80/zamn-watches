@@ -66,11 +66,17 @@ export default function ProductDetail() {
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
                                         transition={{ duration: 0.5 }}
-                                        src={images[activeImage]}
-                                        alt={product.name}
-                                        className="w-full h-full object-cover"
+                                        className={`w-full h-full object-cover ${product.is_out_of_stock ? "opacity-40 grayscale" : ""}`}
                                     />
                                 </AnimatePresence>
+
+                                {product.is_out_of_stock && (
+                                    <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+                                        <div className="bg-red-600/90 text-white px-12 py-4 text-xs font-bold uppercase tracking-[0.5em] border border-red-500 shadow-[0_0_50px_rgba(220,38,38,0.3)] skew-x-[-12deg]">
+                                            Out of Stock
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Navigation Arrows */}
                                 {images.length > 1 && (
@@ -148,14 +154,28 @@ export default function ProductDetail() {
 
                             <div className="flex flex-col sm:flex-row gap-6">
                                 <button
-                                    onClick={() => addToCart(product)}
-                                    className="flex-grow py-5 bg-gold text-luxury-black text-[11px] uppercase font-bold tracking-[0.3em] hover:bg-gold-light transition-all flex items-center justify-center space-x-3"
+                                    onClick={() => !product.is_out_of_stock && addToCart(product)}
+                                    disabled={product.is_out_of_stock}
+                                    className={`flex-grow py-5 text-luxury-black text-[11px] uppercase font-bold tracking-[0.3em] transition-all flex items-center justify-center space-x-3 
+                                        ${product.is_out_of_stock ? "bg-red-900/50 text-white/50 cursor-not-allowed border border-red-900/10" : "bg-gold hover:bg-gold-light"}`}
                                 >
-                                    <ShoppingBag size={18} />
-                                    <span>Add to Cart</span>
+                                    {product.is_out_of_stock ? (
+                                        <>
+                                            <X size={18} />
+                                            <span>Out of Stock</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ShoppingBag size={18} />
+                                            <span>Add to Cart</span>
+                                        </>
+                                    )}
                                 </button>
-                                <button className="px-12 py-5 border border-white/20 text-white text-[11px] uppercase font-bold tracking-[0.3em] hover:bg-white hover:text-luxury-black transition-all">
-                                    Join Waitlist
+                                <button 
+                                    onClick={() => router.push('/contact')}
+                                    className="px-12 py-5 border border-white/20 text-white text-[11px] uppercase font-bold tracking-[0.3em] hover:bg-white hover:text-luxury-black transition-all"
+                                >
+                                    Inquire Now
                                 </button>
                             </div>
                         </motion.div>
